@@ -34,6 +34,16 @@ A desktop quiz game built with Python, Tkinter and Pillow. Play the ten-question
 
 For a picture question, put the image in `images/` and enter its filename, including the extension. Leave the field blank for a text question. The animal quiz also works without the original photos. Its first question shows a text clue when the hamster photo is missing.
 
+### Screenshots
+
+**Answering a question**
+
+<img src="images/quiz-question.png" width="320" alt="Answering a question">
+
+**Adding a question**
+
+<img src="images/quiz-editor.png" width="320" alt="Adding a question">
+
 ### Project files
 
 | File | Purpose |
@@ -76,6 +86,16 @@ For a picture question, put the image in `images/` and enter its filename, inclu
 | Сохранить вопрос | 保存题目、四个选项和正确选项的序号（1–4）。 |
 
 要给题目配图，请将图片放入 `images/` 文件夹，然后输入完整文件名（含扩展名）。纯文字题的图片栏留空即可。即使没有原来的照片，也可以完成动物知识测验。第一题缺少仓鼠照片时会显示文字提示。
+
+### 界面截图
+
+**回答问题**
+
+<img src="images/quiz-question.png" width="320" alt="回答问题">
+
+**添加题目**
+
+<img src="images/quiz-editor.png" width="320" alt="添加题目">
 
 ### 项目文件
 
