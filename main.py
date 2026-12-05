@@ -1,30 +1,30 @@
-import json
 import tkinter
-from pathlib import Path
 from tkinter import messagebox
 from PIL import Image, ImageTk
 
-folder = Path(__file__).resolve().parent
+from utils import folder, load_quizzes, save_question
+
 quizzes = {}
-questions = {}
+questions = []
 result = 0
 
 
-def read(file):
-    with file.open("r", encoding="utf-8") as f:
-        return json.load(f)
-
-
+# Clear the current screen.
+# 清空当前界面。
 def clear():
     for i in frame.winfo_children():
         i.destroy()
 
 
+# Add a menu button.
+# 添加菜单按钮。
 def button(text, command):
     tkinter.Button(frame, text=text, command=command, font="Georgia 12 bold",
                    bg="steelblue", fg="white").pack(fill="x", pady=3)
 
 
+# Add a label and an input field.
+# 添加标签和输入框。
 def entry(text):
     tkinter.Label(frame, text=text, font="Georgia 10", bg="lightblue").pack()
     field = tkinter.Entry(frame, width=36)
@@ -32,13 +32,27 @@ def entry(text):
     return field
 
 
+# Show the main menu.
+# 显示主菜单。
 def menu():
     clear()
-    button("Создать", create_quiz)
-    button("Пройти", choose)
+    tkinter.Button(frame, text="Создать", command=create_menu, width=14,
+                   font="Georgia 12 bold", bg="steelblue", fg="white").pack(pady=3)
+    tkinter.Button(frame, text="Пройти", command=choose, width=14,
+                   font="Georgia 12 bold", bg="steelblue", fg="white").pack(pady=3)
+
+
+# Choose how to add questions.
+# 选择添加题目的方式。
+def create_menu():
+    clear()
+    button("Новая викторина", create_quiz)
     button("Добавить вопрос", lambda: choose(True))
+    button("В меню", menu)
 
 
+# Choose a quiz to play or edit.
+# 选择要参加或编辑的测验。
 def choose(edit=False):
     clear()
     tkinter.Label(frame, text="Выберите викторину", font="Georgia 13 bold",
@@ -61,6 +75,8 @@ def choose(edit=False):
     button("В меню", menu)
 
 
+# Enter the name of a new quiz.
+# 输入新测验的名称。
 def create_quiz():
     clear()
     title = entry("Название новой викторины")
@@ -76,6 +92,8 @@ def create_quiz():
     button("В меню", menu)
 
 
+# Show the question form.
+# 显示题目编辑表单。
 def create(name):
     clear()
     t = entry("Введите вопрос")
@@ -89,6 +107,8 @@ def create(name):
     button("В меню", menu)
 
 
+# Check the answers and save the question.
+# 检查选项并保存题目。
 def save(name, t, a1, a2, a3, a4, a5, img):
     title = t.get().strip()
     answers = [a.get().strip() for a in (a1, a2, a3, a4)]
@@ -101,7 +121,7 @@ def save(name, t, a1, a2, a3, a4, a5, img):
         messagebox.showinfo("Викторина", "Укажите номер правильного ответа от 1 до 4.")
         return
     if image:
-        if Path(image).name != image:
+        if (folder / image).name != image:
             messagebox.showinfo("Викторина", "Введите только имя файла из папки images.")
             return
         try:
@@ -111,26 +131,11 @@ def save(name, t, a1, a2, a3, a4, a5, img):
             messagebox.showinfo("Викторина", "Не удалось открыть картинку в папке images.")
             return
 
-    items = quizzes.get(name, {}).copy()
-    n = max((int(i) for i in items), default=0) + 1
-    items[str(n)] = {"title": title, "image": image, "answers": answers,
-                     "canswer": answers[int(correct) - 1]}
-    if name == "Животные":
-        file = folder / "questions.json"
-        data = items
-    else:
-        file = folder / "quizzes.json"
-        data = {key: quizzes[key] for key in quizzes if key != "Животные"}
-        data[name] = items
     try:
-        temp = file.with_suffix(".tmp")
-        with temp.open("w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        temp.replace(file)
+        save_question(quizzes, name, title, answers, correct, image)
     except OSError:
         messagebox.showerror("Викторина", "Не удалось сохранить вопрос. Проверьте доступ к папке.")
         return
-    quizzes[name] = items
     clear()
     tkinter.Label(frame, text="Вопрос сохранён", font="Georgia 13 bold",
                   bg="lightblue", fg="navy").pack(pady=8)
@@ -139,6 +144,8 @@ def save(name, t, a1, a2, a3, a4, a5, img):
     button("В меню", menu)
 
 
+# Reset the score and open the first question.
+# 重置分数并显示第一道题。
 def start(name):
     global result, questions
     result = 0
@@ -149,6 +156,8 @@ def start(name):
         messagebox.showinfo("Викторина", "В этой викторине пока нет вопросов.")
 
 
+# Show the picture, question and answers.
+# 显示图片、题目和选项。
 def quest(n):
     clear()
     question = questions[n]
@@ -171,6 +180,8 @@ def quest(n):
                        wraplength=330).pack(fill="x", pady=2)
 
 
+# Check the answer and show the next question or the final score.
+# 检查答案，然后显示下一道题或最终得分。
 def res(n, ans):
     global result
     if questions[n]["canswer"] == ans:
@@ -191,9 +202,6 @@ if __name__ == "__main__":
     window["bg"] = "lightblue"
     frame = tkinter.Frame(window, bg="lightblue")
     frame.pack(pady=8)
-    quizzes["Животные"] = read(folder / "questions.json")
-    if (folder / "quizzes.json").exists():
-        quizzes.update(read(folder / "quizzes.json"))
+    quizzes = load_quizzes()
     menu()
     window.mainloop()
-
